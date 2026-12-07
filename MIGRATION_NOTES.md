@@ -53,16 +53,22 @@ added alongside (`build:vinext` / `deploy:vinext`). No PR merge from this thread
 
 ## Known gaps
 
-- **OG images (`/og/docs/:slug+`) — BROKEN on Workers (verified)**: the route
-  uses `@takumi-rs/image-response` (native Rust renderer; `next.config.mjs`
-  marks it `serverExternalPackages`). On the deployed Worker,
-  `GET /og/docs/framework/getting-started/image.webp` returned **HTTP 500**
-  (empty body, 2026-12-07) — the native payload cannot load in the Workers
-  sandbox. Docs pages themselves serve fine; only social-card images are
-  affected. Documented rather than silently dropped: the original route and
-  the Next.js/Vercel path are preserved. Fix path (future work): port the
-  route to a Workers-compatible renderer (e.g. `@vercel/og` / Satori-WASM)
-  behind the same URL shape.
+- **OG images (`/og/docs/:slug+`) — FIXED on Workers**: the route previously
+  used `@takumi-rs/image-response` (native Rust renderer, marked
+  `serverExternalPackages` in `next.config.mjs`), which returned **HTTP 500**
+  on the deployed Worker because the native payload cannot load in the
+  Workers sandbox (verified 2026-12-07). The route now uses `@vercel/og`
+  (`ImageResponse`, Satori + resvg-wasm under the hood; vinext ships
+  `vinext:og-inline-fetch-assets` / `vinext:og-assets` support for exactly
+  this on Workers) behind the same URL shape
+  (`/og/docs/<slug>/image.webp`, see `getPageImage` in `lib/source.ts`),
+  same 1200×630 layout, tab colours, title/description, and Inter fonts
+  (now fetched lazily inside the handler, cached — workerd rejects fetch in
+  global scope). `@vercel/og` returns PNG, so the canonical `.webp` URL now
+  serves `image/png` bytes (content-type is authoritative). Verified on
+  `https://manic-docs.marban.workers.dev`: framework, API, core and CLI
+  slugs all return HTTP 200 `image/png` (1200×630); the takumi dependency
+  and its `serverExternalPackages` entry were removed as part of the swap.
 - **Custom domains pending DNS cleanup**: attaching `www.manicjs.tech` fails
   with `[100117] Hostname already has externally managed DNS records` because
   the imported zone still contains the old Vercel A records for `www` and the
