@@ -10,10 +10,14 @@
     "start": "next start",
     "types:check": "fumadocs-mdx && next typegen && tsc --noEmit",
     "postinstall": "fumadocs-mdx",
-    "lint": "oxlint"
+    "lint": "oxlint",
+    "build:vinext": "vite build",
+    "deploy:vinext": "vinext-cloudflare deploy",
+    "workers:types": "cf workers types"
   },
   "dependencies": {
     "@takumi-rs/image-response": "^1.0.9",
+    "@vinext/cloudflare": "^1.5.0",
     "fumadocs-core": "16.7.16",
     "fumadocs-mdx": "14.3.0",
     "fumadocs-twoslash": "^3.2.0",
@@ -22,13 +26,16 @@
     "lucide-react": "^1.8.0",
     "mermaid": "^11.14.0",
     "next": "16.2.3",
-    "react": "^19.2.5",
-    "react-dom": "^19.2.5",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "react-icons": "^5.6.0",
+    "react-server-dom-webpack": "^19.3.1",
     "tailwind-merge": "^3.5.0",
-    "twoslash": "^0.3.8"
+    "twoslash": "^0.3.8",
+    "vinext": "^1.4.7"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.0.0-rc.0",
     "@manicjs/api-docs": "^1.0.3",
     "@manicjs/mcp": "^1.0.3",
     "@manicjs/mdx": "^1.0.3",
@@ -44,6 +51,8 @@
     "@types/node": "^25.6.0",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-rsc": "0.5.37",
+    "cf": "^1.0.0-rc.7",
     "fumadocs-docgen": "^3.0.10",
     "hono": "^4.12.14",
     "manicjs": "^1.0.5",
@@ -51,6 +60,7 @@
     "postcss": "^8.5.9",
     "tailwindcss": "^4.2.2",
     "typescript": "^6.0.2",
+    "vite": "8.3.0",
     "zod": "^4.1.12"
   }
 }
