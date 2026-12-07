@@ -3,6 +3,9 @@
 @import 'fumadocs-ui/css/neutral.css';
 @import 'fumadocs-ui/css/preset.css';
 
+/* Tailwind v4: scan Fumadocs UI dist so responsive/layout utilities (lg:, --fd-sidebar-width, etc.) are generated */
+@source "../node_modules/fumadocs-ui/dist/**/*.js";
+
 @theme {
   --color-fd-primary: #f15156;
   --color-primary: var(--color-fd-primary);
