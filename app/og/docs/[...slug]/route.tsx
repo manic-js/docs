@@ -1,18 +1,25 @@
 import { getPageImage, source } from '@/lib/source';
 import { notFound } from 'next/navigation';
-import { ImageResponse } from '@takumi-rs/image-response';
+import { ImageResponse } from '@vercel/og';
 import { appName } from '@/lib/shared';
 
 export const revalidate = false;
 
-// Fetch fonts at build time
-const fontRegularPromise = fetch(
-  'https://cdn.jsdelivr.net/npm/@fontsource/inter/files/inter-latin-400-normal.woff'
-).then(res => res.arrayBuffer());
+// Fetch fonts lazily inside the request handler (cached) — a top-level fetch
+// runs outside a request context, which workerd rejects. Same Inter woff
+// files as the previous takumi implementation.
+let fontRegularPromise: Promise<ArrayBuffer> | undefined;
+let fontBoldPromise: Promise<ArrayBuffer> | undefined;
 
-const fontBoldPromise = fetch(
-  'https://cdn.jsdelivr.net/npm/@fontsource/inter/files/inter-latin-700-normal.woff'
-).then(res => res.arrayBuffer());
+function loadFonts() {
+  fontRegularPromise ??= fetch(
+    'https://cdn.jsdelivr.net/npm/@fontsource/inter/files/inter-latin-400-normal.woff'
+  ).then(res => res.arrayBuffer());
+  fontBoldPromise ??= fetch(
+    'https://cdn.jsdelivr.net/npm/@fontsource/inter/files/inter-latin-700-normal.woff'
+  ).then(res => res.arrayBuffer());
+  return Promise.all([fontRegularPromise, fontBoldPromise]);
+}
 
 export async function GET(
   _req: Request,
@@ -51,10 +58,7 @@ export async function GET(
   const description = page.data.description || '';
 
   // Await font buffers
-  const [fontRegular, fontBold] = await Promise.all([
-    fontRegularPromise,
-    fontBoldPromise,
-  ]);
+  const [fontRegular, fontBold] = await loadFonts();
 
   return new ImageResponse(
     <div
@@ -256,7 +260,6 @@ export async function GET(
     {
       width: 1200,
       height: 630,
-      format: 'webp',
       fonts: [
         {
           name: 'Inter',

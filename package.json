@@ -16,7 +16,7 @@
     "workers:types": "cf workers types"
   },
   "dependencies": {
-    "@takumi-rs/image-response": "^1.0.9",
+    "@vercel/og": "1.0.3",
     "@vinext/cloudflare": "^1.5.0",
     "fumadocs-core": "16.7.16",
     "fumadocs-mdx": "14.3.0",

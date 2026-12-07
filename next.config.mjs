@@ -4,7 +4,7 @@ const withMDX = createMDX();
 
 /** @type {import('next').NextConfig} */
 const config = {
-  serverExternalPackages: ['@takumi-rs/image-response', 'typescript', 'twoslash'],
+  serverExternalPackages: ['typescript', 'twoslash'],
   reactStrictMode: true,
   images: {
     qualities: [75, 80, 100],
